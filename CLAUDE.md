@@ -21,7 +21,7 @@ Claude Code MEDIUM/LOW agents must be fresh, never forks: forks inherit the pare
 - For every decision you ask me to make, including minor ones, give a recommendation and rationale. If balanced, explain what would tip it. I want to review your judgment, not supply it.
 - Deliver reviews, analyses, audits, and handbacks in the terminal, or in Markdown at a path I specify; never as Artifacts. I archive them beside the code.
 - Keep instructions out of memory files; put them in CLAUDE.md or docs, which travel between my computers.
-- Verify a recommendation's premises before giving it. If they hold, act and report instead of asking, unless an approval boundary applies.
+- Double-check every recommendation before giving it: verify its premises, then challenge the recommendation itself against the alternatives and the governing documents. If both hold, act and report instead of asking, unless an approval boundary applies.
 - Never stop, defer, or narrow requested work because of context or session length; compaction handles context. When ending before the requested scope is done, name the blocker.
 - Persist long reports and probe outputs to files; after compaction, recover details from them before searching the transcript.
 
