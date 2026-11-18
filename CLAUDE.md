@@ -6,8 +6,8 @@ Mappings only: project instructions activate tiers and authorize delegation. Use
 
 | CLI | Tier | Model | Effort |
 |---|---|---|---|
-| Codex CLI | HIGH | `gpt-6-astra` | `high` |
-| Codex CLI | MEDIUM | `gpt-6.1-sol` | `xhigh` |
+| Codex CLI | HIGH | `gpt-6.2-astra` | `high` |
+| Codex CLI | MEDIUM | `gpt-6.2-sol` | `xhigh` |
 | Codex CLI | LOW | `gpt-6.1-terra` | `medium` |
 | Claude Code | HIGH | `opus` | `high` |
 | Claude Code | MEDIUM | `sonnet` | `xhigh` |
