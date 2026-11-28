@@ -26,6 +26,10 @@ Pulling this repository updates the shared instructions immediately because both
 
 Project-level `CLAUDE.md` and `AGENTS.md` files remain responsible for repository-specific contracts. They complement these personal defaults and ensure that a project does not depend on one maintainer's global setup.
 
+## Reusable job scripts
+
+[Job completion notifications](instructions/job-completion.md) covers starting a Codex command with a completion callback and attaching a one-shot exit watcher to an existing macOS process.
+
 ## Verify an active session
 
 `./install.sh --check` verifies filesystem installation, not the context of an already-running agent. For a smoke check, start a fresh session and ask the agent for the magic marker from its active global instructions without allowing it to read the instruction file. That demonstrates injection for the session, but it is not a security boundary.

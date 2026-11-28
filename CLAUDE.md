@@ -77,7 +77,7 @@ Claude Code MEDIUM/LOW agents must be fresh, never forks: forks inherit the pare
 ## Long-running commands
 
 - Run slow tests/builds once, saving output to a file. Read failures, counts, and timings there; never rerun merely for another view.
-- Before reporting background-job, hosted-run, or delegated-agent status, query current state with one command; never relay stale checks or waiter reports. Waiters watch one condition, poll at most every 30 seconds, and exit on every terminal state, including failure.
+- Before reporting background-job, hosted-run, or delegated-agent status, query current state with one command; never relay stale checks or waiter reports. Prefer an event from the outer job or a [one-shot completion notification](~/Projects/coding-setup/instructions/job-completion.md). Verify the original terminal result and evidence when it arrives. Where only status reads exist, use one bounded waiter on the job handle, at most once every 30 seconds, and stop on every terminal outcome.
 - Run builds and tests under `nice -n 10`, never `taskpolicy -b`: background QoS confines work to efficiency cores (2026-11-17: a Lean gate took ~70 minutes, modules 7–11× slower).
 - Rust: use modules of one integration-test binary (`tests/<name>/main.rs`); each top-level `tests/*.rs` links separately, dominating rebuild time.
 - JavaScript/TypeScript: read and follow [the long-running command policy](~/Projects/coding-setup/instructions/long-running-commands-js-ts.md) before tests/builds. Keep this home-anchored link: relative paths resolve against the active project.
