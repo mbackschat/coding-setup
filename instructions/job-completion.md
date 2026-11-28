@@ -30,6 +30,8 @@ Identify the outer process from the original launch and compare its full command
 
 The watcher prints `Armed` after registering a one-shot macOS process-exit event and checking identity across registration. It blocks in the kernel until exit, including exit by signal. If the process is already absent or its command differs at attachment, read the original terminal directly. Reuse an armed watcher.
 
+After arming a queued notice, finish any independent work and yield the turn so the thread can receive it. An in-turn timer may keep sleeping after the job exits. When the current turn must wait, use a wait that returns on the original job’s completion.
+
 Both helpers queue a single notice to the owning thread using [Codex queue](https://learn.chatgpt.com/docs/cli/reference#codex-queue). If delivery times out or the CLI reports a warning, check the thread before attempting delivery again. The exit of a watched process carries no acceptance verdict. Reap the original terminal once and check its result and evidence.
 
 Run the [completion controls](../tests/test_job_completion.py) with `python3 -B tests/test_job_completion.py -v`. They use a local delivery recorder; the macOS cases exercise real process events.
