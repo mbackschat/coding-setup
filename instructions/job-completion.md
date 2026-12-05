@@ -12,19 +12,19 @@ For a long job, subscribe to the **outer command's terminal event**. Keep the or
 
 ## Delegated work
 
-Choose the terminal owner before launch. If the coordinator will verify a long unattended command, have the worker return the prepared command and let the coordinator launch it with the wrapper below. If a worker already owns the terminal, keep the command and its callback in that worker’s thread. The worker reaps its own terminal, verifies the evidence, and returns the result to the coordinator. A terminal ID alone cannot transfer ownership between Codex agents.
+Choose the terminal owner before launch. If the coordinator will verify a long unattended command, have the worker return the prepared command and let the coordinator launch it with the wrapper below. For a delegated launch, pass the intended terminal owner’s UUID with `--expect-thread`. A mismatch exits with status 2 before the command starts. If a worker already owns the terminal, keep its callback in that worker’s thread. The worker reaps its own terminal, verifies the evidence, and returns the result to the coordinator. A terminal ID alone cannot transfer ownership between Codex agents.
 
-Use the native agent completion event for a delegated result. Once delivery to the intended recipient is armed, finish independent work and yield. A second timer that wakes the coordinator every minute to ask whether the worker finished spends model tokens on unchanged state. If the runtime requires the coordinator to stay in the turn, block on the worker’s completion event with a timeout tied to the job’s deadline. When only status reads exist, keep the repeated reads inside a single bounded tool invocation. Return to the model on completion, a delivery error, the deadline, or user input. A user status request permits one fresh read and leaves the existing subscription in place.
+Use the native agent completion event for a delegated result. After the worker confirms its completion target, finish independent work and yield until the worker reports its verified result. An additional coordinator timer or status loop wakes the model on unchanged state. If the runtime requires the coordinator to stay in the turn, block on the worker’s completion event with a timeout tied to the job’s deadline. When only status reads exist, keep the repeated reads inside a single bounded tool invocation. Return to the model on completion, a delivery error, the deadline, or user input. A user status request permits one fresh read and leaves the existing subscription in place.
 
 ## Starting a Codex job
 
-Launch the command through the usual managed terminal and save its output as usual. Give the job an operator-chosen label that identifies the run or log.
+Launch the command through the usual managed terminal and save its output as usual. Set `owner_thread` to the UUID of the thread that will launch and reap the job. Give the job a label that identifies the run or log.
 
 ```sh
-~/Projects/coding-setup/scripts/codex-run-notify.sh "adapter tests, adapter-test.log" -- nice -n 10 ./build.sh :adapter:test > adapter-test.log 2>&1
+~/Projects/coding-setup/scripts/codex-run-notify.sh --expect-thread "$owner_thread" "adapter tests, adapter-test.log" -- nice -n 10 ./build.sh :adapter:test > adapter-test.log 2>&1
 ```
 
-The wrapper uses Python 3 and the installed Codex CLI. The helper takes the originating UUID from `CODEX_THREAD_ID`. A scheduler can pass the known UUID explicitly with `--thread`. The CLI must be able to reach the intended Codex daemon. The wrapper's completion hook runs when control returns from the command. For a wrapper that might itself be killed, use an external exit watcher.
+The wrapper uses Python 3 and the installed Codex CLI. Before the command starts, the wrapper checks the launcher’s `CODEX_THREAD_ID` and the presence of the CLI, then writes `Completion target: <UUID>` to stderr. With the example redirection, that line is in the job log. It identifies the intended recipient; delivery is attempted at exit. Omitting `--expect-thread` keeps the original best-effort behavior if setup fails. In that case retain the terminal and use the applicable fallback above. A scheduler can pass the known UUID explicitly with `--thread`. The CLI must be able to reach the intended Codex daemon. The wrapper's completion hook runs when control returns from the command. For a wrapper that might itself be killed, use an external exit watcher.
 
 ## Attaching on macOS
 

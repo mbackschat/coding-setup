@@ -80,6 +80,8 @@ class CompletionTests(unittest.TestCase):
             try:
                 self.assertTrue(select.select([wrapper.stdout], [], [], 5)[0])
                 self.assertEqual(wrapper.stdout.readline(), "ready\n")
+                self.assertTrue(select.select([wrapper.stderr], [], [], 1)[0], "no owner at launch")
+                self.assertIn(f"Completion target: {THREAD}", wrapper.stderr.readline())
                 self.assertFalse(self.calls.exists())
                 _, errors = wrapper.communicate(input="finish\n", timeout=5)
                 self.assertEqual(wrapper.returncode, 7, errors)
@@ -88,6 +90,26 @@ class CompletionTests(unittest.TestCase):
                 if wrapper.poll() is None:
                     wrapper.stdin.close()
                     wrapper.wait(timeout=5)
+
+    def test_checked_launch_binds_the_expected_terminal_owner(self):
+        other = "22222222-2222-4222-8222-222222222222"
+        for expected, actual, starts in [(THREAD, THREAD, True), (other, THREAD, False),
+                                         (THREAD, "", False), ("", THREAD, False)]:
+            with self.subTest(expected=expected, actual=actual):
+                marker = self.tmp / "started"
+                result = subprocess.run(
+                    ["/bin/sh", str(SCRIPTS / "codex-run-notify.sh"), "--expect-thread",
+                     expected, "owner job", "--", "/bin/sh", "-c", 'touch "$1"; exit 7', "sh", str(marker)],
+                    env=self.env | {"CODEX_THREAD_ID": actual}, capture_output=True, text=True, timeout=5,
+                )
+                self.assertEqual(marker.exists(), starts)
+                self.assertEqual(result.returncode, 7 if starts else 2)
+                if starts:
+                    self.verify_notice("exit 7")
+                    marker.unlink()
+                    self.calls.unlink()
+                else:
+                    self.assertFalse(self.calls.exists())
 
     def test_delivery_diagnostic_cannot_replace_job_status(self):
         result = subprocess.run(

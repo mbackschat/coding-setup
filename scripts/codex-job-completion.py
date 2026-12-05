@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing
 import os
 import select
+import shutil
 import subprocess
 import sys
 from uuid import UUID
@@ -62,6 +63,9 @@ def notify(thread, message):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
+    prepare = modes.add_parser("prepare", help="identify the completion target before launching a command")
+    prepare.add_argument("--expect-thread", help="require the launcher to own this thread UUID")
+    prepare.set_defaults(thread=os.environ.get("CODEX_THREAD_ID"))
     callback = modes.add_parser("notify", help="send the outcome from a finished job's callback")
     callback.add_argument("--exit-code", type=int, required=True)
     watch = modes.add_parser("watch", help="wait for an existing macOS process to exit")
@@ -75,6 +79,13 @@ def main():
     if not args.thread:
         parser.error("supply --thread or set CODEX_THREAD_ID to the owning thread UUID")
     thread = str(UUID(args.thread))
+    if args.mode == "prepare":
+        if args.expect_thread is not None and thread != str(UUID(args.expect_thread)):
+            parser.error(f"launcher owns {thread}, expected {args.expect_thread}")
+        if shutil.which("codex") is None:
+            parser.error("codex is unavailable on PATH")
+        print(f"Completion target: {thread} (launching thread). Yield until the exit notice.", file=sys.stderr)
+        return
     if args.mode == "watch":
         if args.pid <= 0:
             parser.error("--pid must be positive")
