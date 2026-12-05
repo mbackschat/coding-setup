@@ -10,6 +10,12 @@ For a long job, subscribe to the **outer command's terminal event**. Keep the or
 | A macOS job is already running, or the workload's sandbox cannot reach Codex | Attach the same helper with `watch` from a separate managed terminal. Grant daemon access only to the notifier. |
 | The runtime exposes only status reads | Use one bounded waiter on the original job handle. Respect its deadline, finish on any terminal outcome and avoid scanning unrelated output. |
 
+## Delegated work
+
+Choose the terminal owner before launch. If the coordinator will verify a long unattended command, have the worker return the prepared command and let the coordinator launch it with the wrapper below. If a worker already owns the terminal, keep the command and its callback in that worker’s thread. The worker reaps its own terminal, verifies the evidence, and returns the result to the coordinator. A terminal ID alone cannot transfer ownership between Codex agents.
+
+Use the native agent completion event for a delegated result. Once delivery to the intended recipient is armed, finish independent work and yield. A second timer that wakes the coordinator every minute to ask whether the worker finished spends model tokens on unchanged state. If the runtime requires the coordinator to stay in the turn, block on the worker’s completion event with a timeout tied to the job’s deadline. When only status reads exist, keep the repeated reads inside a single bounded tool invocation. Return to the model on completion, a delivery error, the deadline, or user input. A user status request permits one fresh read and leaves the existing subscription in place.
+
 ## Starting a Codex job
 
 Launch the command through the usual managed terminal and save its output as usual. Give the job an operator-chosen label that identifies the run or log.

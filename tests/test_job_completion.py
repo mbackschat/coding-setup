@@ -68,6 +68,27 @@ class CompletionTests(unittest.TestCase):
                 self.verify_notice("exit "+str(code))
                 self.calls.unlink()
 
+    def test_waiting_job_is_silent_until_its_owner_receives_the_exit(self):
+        import select
+        child = "import sys; print('ready', flush=True); sys.stdin.readline(); sys.exit(7)"
+        with subprocess.Popen(
+            ["/bin/sh", str(SCRIPTS / "codex-run-notify.sh"), "owner job", "--",
+             sys.executable, "-c", child],
+            env=self.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True,
+        ) as wrapper:
+            try:
+                self.assertTrue(select.select([wrapper.stdout], [], [], 5)[0])
+                self.assertEqual(wrapper.stdout.readline(), "ready\n")
+                self.assertFalse(self.calls.exists())
+                _, errors = wrapper.communicate(input="finish\n", timeout=5)
+                self.assertEqual(wrapper.returncode, 7, errors)
+                self.verify_notice("exit 7")
+            finally:
+                if wrapper.poll() is None:
+                    wrapper.stdin.close()
+                    wrapper.wait(timeout=5)
+
     def test_delivery_diagnostic_cannot_replace_job_status(self):
         result = subprocess.run(
             ["/bin/sh", "-c", 'exec 2>&-; exec "$@"', "sh",
