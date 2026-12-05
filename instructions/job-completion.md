@@ -12,9 +12,9 @@ For a long job, subscribe to the **outer command's terminal event**. Keep the or
 
 ## Delegated work
 
-Choose the terminal owner before launch. If the coordinator will verify a long unattended command, have the worker return the prepared command and let the coordinator launch it with the wrapper below. For a delegated launch, pass the intended terminal owner’s UUID with `--expect-thread`. A mismatch exits with status 2 before the command starts. If a worker already owns the terminal, keep its callback in that worker’s thread. The worker reaps its own terminal, verifies the evidence, and returns the result to the coordinator. A terminal ID alone cannot transfer ownership between Codex agents.
+For a queued completion notice, the coordinator launches and reaps the command in its own thread. The worker can prepare the command first. Pass the coordinator’s UUID with `--expect-thread` to catch a launch from the wrong thread before the job starts. Identifying a UUID does not establish that the server permits direct input to that thread.
 
-Use the native agent completion event for a delegated result. After the worker confirms its completion target, finish independent work and yield until the worker reports its verified result. An additional coordinator timer or status loop wakes the model on unchanged state. If the runtime requires the coordinator to stay in the turn, block on the worker’s completion event with a timeout tied to the job’s deadline. When only status reads exist, keep the repeated reads inside a single bounded tool invocation. Return to the model on completion, a delivery error, the deadline, or user input. A user status request permits one fresh read and leaves the existing subscription in place.
+For a command launched by a Codex multi-agent v2 worker, use the worker’s original terminal and a single bounded tool-side waiter. The app-server rejects direct `codex queue` input to these subagents (observed 2026-12-05, JSON-RPC `-32600`). The worker verifies the terminal result and returns it through native agent completion. The coordinator yields to that event. If the coordinator must stay in the turn, block on the worker’s completion event until the job deadline. A user status request permits one fresh read and leaves the subscription in place.
 
 ## Starting a Codex job
 

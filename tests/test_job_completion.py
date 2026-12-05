@@ -21,6 +21,9 @@ class CompletionTests(unittest.TestCase):
         fake.write_text(
             "#!" + sys.executable + "\nimport json, os, sys\n"
             "with open(os.environ['CALLS'], 'a') as out: print(json.dumps(sys.argv[1:]), file=out)\n"
+            "if os.environ.get('REJECT_WORKER'):\n"
+            "    print('direct app-server input is not allowed for multi-agent v2 sub-agents (code -32600)', file=sys.stderr)\n"
+            "    sys.exit(1)\n"
             "if os.environ.get('WARN'): print('warning: failed to resume')\n"
         )
         fake.chmod(0o755)
@@ -48,6 +51,12 @@ class CompletionTests(unittest.TestCase):
     def test_invalid_thread_never_queues(self):
         self.assertNotEqual(self.notice(CODEX_THREAD_ID="").returncode, 0)
         self.assertFalse(self.calls.exists())
+
+    def test_refused_worker_queue_names_the_terminal_owner_recovery(self):
+        result = self.notice(REJECT_WORKER="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("reap the original terminal in its owning worker", result.stderr)
+        self.verify_notice("exit 7")
 
     def test_resume_warning_is_reported_and_never_retried(self):
         result = self.notice(WARN="1")

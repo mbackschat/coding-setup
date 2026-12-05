@@ -57,6 +57,9 @@ def notify(thread, message):
         raise RuntimeError("delivery uncertain after timeout; check the thread before retrying") from error
     if result.returncode or result.stderr.strip() or "warning" in result.stdout.lower():
         detail = (result.stderr.strip() or result.stdout.strip() or f"exit {result.returncode}")
+        if result.returncode and "direct app-server input is not allowed for multi-agent v2 sub-agents" in detail:
+            raise RuntimeError("subagent queue refused; reap the original terminal in its owning worker "
+                               "and return the result through agent completion")
         raise RuntimeError(f"delivery uncertain; check the thread before retrying ({detail})")
 
 
@@ -84,7 +87,7 @@ def main():
             parser.error(f"launcher owns {thread}, expected {args.expect_thread}")
         if shutil.which("codex") is None:
             parser.error("codex is unavailable on PATH")
-        print(f"Completion target: {thread} (launching thread). Yield until the exit notice.", file=sys.stderr)
+        print(f"Completion target: {thread} (launching thread).", file=sys.stderr)
         return
     if args.mode == "watch":
         if args.pid <= 0:
