@@ -2,7 +2,7 @@
 
 This repository is the version-controlled source of mbackschat's global coding-agent instructions and reusable skills. [`CLAUDE.md`](CLAUDE.md) is deliberately tool-neutral except where a rule names one tool, and is the canonical global instruction file for both Claude Code and Codex.
 
-## Install the global instructions
+## Install the global instructions and skills
 
 Clone the repository on each machine, then run the guarded installer from the checkout:
 
@@ -15,12 +15,14 @@ cd coding-setup
 
 The installer creates these links:
 
-| Agent | Global instruction path | Link target |
+| Agent | Global path | Link target |
 |---|---|---|
 | Claude Code | `~/.claude/CLAUDE.md` | this checkout's `CLAUDE.md` |
 | Codex | `~/.codex/AGENTS.md` | this checkout's `CLAUDE.md` |
+| Claude Code | `~/.claude/skills` | this checkout's `skills/` |
+| Codex | `~/.agents/skills` | this checkout's `skills/` |
 
-The installer is idempotent and refuses to replace an existing file or a link owned by another setup. Resolve such a conflict explicitly instead of deleting or overwriting agent configuration automatically.
+The installer checks all four paths before creating any links. It preserves existing files, directories and links owned by another setup. It leaves Codex's built-in skills in `~/.codex/skills` alone. The shared directory includes locally synced skills when present. Git does not distribute `skills/synced/`.
 
 Pulling this repository updates the shared instructions immediately because both agents read the tracked file through their respective global links. Start a new agent session after changing the instructions; an already-running session retains the context with which it started.
 
