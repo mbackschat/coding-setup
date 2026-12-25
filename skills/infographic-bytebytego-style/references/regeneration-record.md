@@ -8,7 +8,7 @@ Use one paragraph per physical line, ordinary Markdown links to sources and outp
 
 ### Stable communication and design
 
-Record the audience, the unique question and takeaway of each poster, chosen layout/orientation, focal mechanism, context-only repeated entities, canonical colors/icons/labels and durable exclusions. Use a compact table linking each PNG and AVIF. Record explicit user constraints such as filenames, brand or exact dimensions.
+Record the audience, the unique question and takeaway of each poster, chosen layout/orientation, focal mechanism, context-only repeated entities, canonical colors/icons/labels and durable exclusions. Use a compact table linking each accepted output and its source. Record explicit user constraints such as filenames, brand or exact dimensions.
 
 ### Dated factual input
 
@@ -22,21 +22,20 @@ Distinguish supplied research from independently checked sources. Do not silentl
 
 ### Generation and acceptance history
 
-For each accepted image, retain:
+For every output, record its local link, dimensions, date, bytes and hash, the text and relationship checks, material corrections, accepted deviations and remaining limits.
 
-- Complete submitted creation prompt, including finalized copy and layout instructions. Do not leave dependencies on “same style as above” or unresolved placeholders.
-- Every material correction prompt and the precise reference image(s) used; preserve needed references locally unless the user forbids extra files.
-- Tool/mode and model/seed only when actually exposed; original generation versus editing.
-- Accepted local PNG/AVIF links, dimensions, generation date and hashes identifying the accepted files.
-- Export profile, exact helper invocation, measured bytes and DSSIM.
-- Text-check method, factual/status and relationship audit results, corrections, accepted style deviations and unresolved limitations.
+| Format | Additional evidence to retain |
+|---|---|
+| Generated PNG | Complete creation prompt, finalized copy, material correction prompts and reference images. Identify generation versus editing. Record the tool, model and seed only when exposed. |
+| AVIF | Accepted source PNG, export profile, exact helper invocation and measured DSSIM. |
+| SVG | Link the approved copy, data source, editable drawing or local generator, font source and license. Note the refresh and check commands, any derived quantities, browser versions, widths, direct and embedded results, and how warnings were resolved. Keep checks reproducible without a path into another project or a specific home directory. |
 
 When overwriting outputs, update the current-file links, hashes and measurements. Preserve useful earlier prompt/history entries without presenting obsolete measurements as current. If the user requests a comparison, record concrete differences under the same acceptance gates.
 
 ## Reproduction contract
 
-State that generative image tools do not guarantee pixel-identical output from the same prompt. Prompts reproduce communication intent and content; archived accepted PNGs preserve exact pixels. Never invent a model version, seed or guarantee.
+For a generated raster, retain the accepted PNG for pixel fidelity. Explain that repeating a prompt can change the pixels.
 
-Provide regeneration steps that use the recorded prompts and reference images, then apply the [acceptance checks](quality-checks.md) and the chosen [export profile](../SKILL.md#5-export-the-avif-sibling). Explain that `--force` is appropriate only when deliberately replacing an existing AVIF.
+Describe how to refresh from the recorded prompts and references or the [SVG source](svg.md), then repeat the [acceptance checks](quality-checks.md). For AVIF, record the chosen [export profile](../SKILL.md#5-export-the-avif-sibling). Use `--force` only for deliberate replacement.
 
 Update the narrowest layer that owns a change: a corrected factual date does not require rewriting the communication goal, and an export change does not change the image's evidence status.

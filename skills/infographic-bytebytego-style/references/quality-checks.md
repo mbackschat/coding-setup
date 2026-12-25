@@ -1,6 +1,6 @@
 # Acceptance checks
 
-Use this checklist after generation and after every edit. A prompt instruction is not evidence that the rendered image followed it.
+Apply these checks to the rendered output after creation and after each edit. Use the rows for the selected format.
 
 ## Hard acceptance gates
 
@@ -13,13 +13,14 @@ Use this checklist after generation and after every edit. A prompt instruction i
 | Canvas and contrast | Unless transparency was requested, verify a fully opaque background, including header and gutters. Inspect the alpha channel when the viewer shows unexpected darkness or glow; black text over transparent pixels can become unreadable on dark backgrounds. |
 | Series consistency | Repeated entities keep their canonical label, icon family and semantic color. Context remains subordinate to the explanation each poster owns. |
 | Identity and user constraints | No unauthorized logo, watermark or copied poster. Explicit user requirements remain satisfied. |
-| Export | The helper succeeds under the selected [export profile](../SKILL.md#5-export-the-avif-sibling). Record its measured bytes, dimensions and DSSIM. |
+| PNG and AVIF | For raster copy, use the [OCR review](#raster-text-verification). When exporting AVIF, run the helper under the selected [profile](../SKILL.md#5-export-the-avif-sibling) and record bytes, dimensions and DSSIM. |
+| SVG | Follow the [vector checks](svg.md#verify-the-drawing). Compare actual text with the approved labels, check glyphs, containers, collisions and browser previews, and resolve each warning visually. Confirm a repeatable update when a generator is part of the deliverable. |
 
 A decorative arrow inside an icon is not a semantic edge between diagram nodes. Judge the actual relationship, not the raw number of arrow shapes.
 
-## Text verification with OCR
+## Raster text verification
 
-For generated infographics, use an available OCR capability to extract text from the accepted candidate and compare it with the exact-copy manifest, region by region. Prefer a local tool for local material. If no OCR capability is available, inspect every region visually and record “visual-only; OCR unavailable”; do not install a dependency without authorization or claim OCR passed.
+For raster infographics, use an available OCR capability to extract text from the accepted candidate and compare it with the exact-copy manifest, region by region. Prefer a local tool for local material. If no OCR capability is available, inspect every region visually and record “visual-only; OCR unavailable”; do not install a dependency without authorization or claim OCR passed.
 
 1. Compare after normalizing Unicode representation and whitespace. Account for line wrapping and OCR reading order manually; do not erase differences in digits, signs, negations, dates, product names, punctuation with technical meaning, or status words.
 2. Visually resolve every discrepancy against the pixels. OCR can confuse umlauts, split a compound word or misread an otherwise correct label; do not alter correct artwork merely to satisfy OCR.
@@ -36,6 +37,6 @@ Avoid regenerating a technically correct image solely to chase imperceptible sty
 
 ## Iteration and limitations
 
-For hard failures, use the [focused edit pattern](prompt-template.md#iteration-prompt-pattern) and recheck all gates. If repeated edits cannot reliably correct the defect, explain the limitation and identify the best candidate as incomplete rather than claiming acceptance.
+For a failed check, correct the source or layout in the SVG workflow, or use the [focused edit pattern](prompt-template.md#iteration-prompt-pattern) for raster artwork. Recheck the whole poster. If an issue remains, identify the affected output and unresolved check.
 
 Record actual observations, not an invented numerical quality score. For a comparison requested by the user, use the same factual scope and assess old and new images against the same gates; report unchanged or worse outcomes as candidly as improvements.
